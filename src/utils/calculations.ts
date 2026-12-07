@@ -82,7 +82,14 @@ export function calculateCategoryBudgets(
 }
 
 export function calculateDebtSummary(debts: DebtAccount[], payments: DebtPayment[]) {
-  const initialTotal = debts.reduce((sum, d) => sum + Number(d.initial_amount), 0);
+  const seen = new Set<string>();
+  const uniqueDebts = debts.filter((d) => {
+    const key = `${d.debt_name.trim()}::${d.initial_amount}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const initialTotal = uniqueDebts.reduce((sum, d) => sum + Number(d.initial_amount), 0);
   const paidTotal = payments.reduce((sum, p) => sum + Number(p.amount), 0);
   const remainingTotal = Math.max(0, initialTotal - paidTotal);
   const progressPercent = initialTotal > 0 ? Math.min(100, Math.round((paidTotal / initialTotal) * 100)) : 0;

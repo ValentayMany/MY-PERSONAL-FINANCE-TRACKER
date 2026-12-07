@@ -8,6 +8,7 @@ import type { MonthlyComparison } from '../types/finance';
 import { buildMonthlyComparisons, calculateDebtSummary } from '../utils/calculations';
 import { formatFullMonthYear, formatNumber, parsePositiveInt } from '../utils/format';
 import { PageError } from '../components/PageState';
+import { Pagination } from '../components/Pagination';
 
 export const PlannerPage: React.FC = () => {
   const { user } = useAuth();
@@ -46,6 +47,15 @@ export const PlannerPage: React.FC = () => {
   const [plannedSavings, setPlannedSavings] = useState('');
   const [unallocated, setUnallocated] = useState('');
   const [saving, setSaving] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
+
+  const totalPages = Math.max(1, Math.ceil(comparisons.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedComparisons = useMemo(
+    () => comparisons.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [comparisons, safePage, pageSize]
+  );
 
   useEffect(() => {
     if (!selected) return;
@@ -108,7 +118,7 @@ export const PlannerPage: React.FC = () => {
           <>
             {/* Mobile Cards */}
             <div className="md:hidden divide-y divide-slate-100">
-              {comparisons.map((row) => (
+              {paginatedComparisons.map((row) => (
                 <div key={row.plan.id} className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-base font-bold text-slate-900">{row.label}</span>
@@ -172,7 +182,7 @@ export const PlannerPage: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {comparisons.map((row) => (
+                  {paginatedComparisons.map((row) => (
                     <tr key={row.plan.id} className="group hover:bg-slate-50">
                       <td className="py-3 px-3 text-left font-semibold text-slate-900 whitespace-nowrap sticky left-0 bg-white group-hover:bg-slate-50 border-r border-slate-100">
                         {row.label}
@@ -219,6 +229,16 @@ export const PlannerPage: React.FC = () => {
                   ))}
                 </tbody>
               </table>
+            </div>
+
+            <div className="px-4 pb-4">
+              <Pagination
+                totalItems={comparisons.length}
+                pageSize={pageSize}
+                currentPage={safePage}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+              />
             </div>
           </>
         )}

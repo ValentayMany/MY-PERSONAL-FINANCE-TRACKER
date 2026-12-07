@@ -11,6 +11,7 @@ import { DEBT_CONFIG } from '../constants/financialPlan';
 import { StatCard } from '../components/StatCard';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { PageError } from '../components/PageState';
+import { Pagination } from '../components/Pagination';
 
 const DEBT_SCHEDULE = [
   { label: 'ต.ค. 2026', planned: 1_250_000 },
@@ -46,6 +47,15 @@ export const DebtPage: React.FC = () => {
 
   const [deleteTarget, setDeleteTarget] = useState<DebtPayment | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
+
+  const totalPages = Math.max(1, Math.ceil(data.debtPayments.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedPayments = useMemo(
+    () => data.debtPayments.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [data.debtPayments, safePage, pageSize]
+  );
 
   const handleRecordInitialTwoPayments = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -315,7 +325,7 @@ export const DebtPage: React.FC = () => {
             <>
               {/* Mobile Cards */}
               <div className="md:hidden space-y-3">
-                {data.debtPayments.map((p) => (
+                {paginatedPayments.map((p) => (
                   <div
                     key={p.id}
                     className="rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-3 bg-slate-50/50"
@@ -351,7 +361,7 @@ export const DebtPage: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {data.debtPayments.map((p) => (
+                    {paginatedPayments.map((p) => (
                       <tr key={p.id} className="hover:bg-slate-50">
                         <td className="py-3 pr-3 whitespace-nowrap text-slate-700">
                           {formatDateThai(p.payment_date)}
@@ -375,6 +385,14 @@ export const DebtPage: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+
+              <Pagination
+                totalItems={data.debtPayments.length}
+                pageSize={pageSize}
+                currentPage={safePage}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+              />
             </>
           )}
         </div>

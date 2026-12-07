@@ -16,6 +16,7 @@ import { SAVINGS_TARGETS } from '../constants/financialPlan';
 import { StatCard } from '../components/StatCard';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { PageError } from '../components/PageState';
+import { Pagination } from '../components/Pagination';
 
 const TX_TYPE_LABEL: Record<SavingsTransactionType, string> = {
   deposit: 'ฝากเงิน',
@@ -55,13 +56,32 @@ export const SavingsPage: React.FC = () => {
 
   const [deleteTarget, setDeleteTarget] = useState<SavingsTransaction | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
 
-  const effectiveAccountId = accountId || data.savingsAccounts[0]?.id || '';
-  const effectiveFromId = fromAccountId || data.savingsAccounts[0]?.id || '';
+  const uniqueAccounts = useMemo(() => {
+    const seen = new Set<string>();
+    return data.savingsAccounts.filter((a) => {
+      const key = `${a.account_type}::${a.account_name.trim()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [data.savingsAccounts]);
+
+  const effectiveAccountId = accountId || uniqueAccounts[0]?.id || '';
+  const effectiveFromId = fromAccountId || uniqueAccounts[0]?.id || '';
   const effectiveToId =
     toAccountId && toAccountId !== effectiveFromId
       ? toAccountId
-      : data.savingsAccounts.find((a) => a.id !== effectiveFromId)?.id || '';
+      : uniqueAccounts.find((a) => a.id !== effectiveFromId)?.id || '';
+
+  const totalPages = Math.max(1, Math.ceil(data.savingsTransactions.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedTransactions = useMemo(
+    () => data.savingsTransactions.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [data.savingsTransactions, safePage, pageSize]
+  );
 
   const resetForm = () => {
     setEditing(null);
@@ -286,7 +306,7 @@ export const SavingsPage: React.FC = () => {
                   onChange={(e) => setAccountId(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 >
-                  {data.savingsAccounts.map((a) => (
+                  {uniqueAccounts.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.account_name}
                     </option>
@@ -314,7 +334,7 @@ export const SavingsPage: React.FC = () => {
                   onChange={(e) => setFromAccountId(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 >
-                  {data.savingsAccounts.map((a) => (
+                  {uniqueAccounts.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.account_name}
                     </option>
@@ -328,7 +348,7 @@ export const SavingsPage: React.FC = () => {
                   onChange={(e) => setToAccountId(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 >
-                  {data.savingsAccounts
+                  {uniqueAccounts
                     .filter((a) => a.id !== effectiveFromId)
                     .map((a) => (
                       <option key={a.id} value={a.id}>
@@ -415,7 +435,7 @@ export const SavingsPage: React.FC = () => {
             <>
               {/* Mobile Cards */}
               <div className="md:hidden space-y-3">
-                {data.savingsTransactions.map((tx) => {
+                {paginatedTransactions.map((tx) => {
                   const isPositive =
                     tx.transaction_type === 'deposit' || tx.transaction_type === 'transfer_in';
                   return (
@@ -490,7 +510,7 @@ export const SavingsPage: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {data.savingsTransactions.map((tx) => {
+                    {paginatedTransactions.map((tx) => {
                       const isPositive =
                         tx.transaction_type === 'deposit' || tx.transaction_type === 'transfer_in';
                       return (
@@ -547,6 +567,14 @@ export const SavingsPage: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+
+              <Pagination
+                totalItems={data.savingsTransactions.length}
+                pageSize={pageSize}
+                currentPage={safePage}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+              />
             </>
           )}
         </div>

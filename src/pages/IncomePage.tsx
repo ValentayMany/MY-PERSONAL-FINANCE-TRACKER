@@ -9,6 +9,7 @@ import { formatDateThai, formatLAK, getTodayISO, parsePositiveInt } from '../uti
 import { ConfirmModal } from '../components/ConfirmModal';
 import { StatCard } from '../components/StatCard';
 import { PageError } from '../components/PageState';
+import { Pagination } from '../components/Pagination';
 
 const INCOME_TYPE_LABEL: Record<IncomeType, string> = {
   salary: 'เงินเดือน (รายได้ประจำ)',
@@ -33,6 +34,8 @@ export const IncomePage: React.FC = () => {
   const [filterType, setFilterType] = useState<string>('all');
   const [deleteTarget, setDeleteTarget] = useState<IncomeTransaction | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
 
   const resetForm = () => {
     setEditing(null);
@@ -129,6 +132,13 @@ export const IncomePage: React.FC = () => {
       return true;
     });
   }, [data.incomes, filterType, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginated = useMemo(
+    () => filtered.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [filtered, safePage, pageSize]
+  );
 
   if (error) {
     return <PageError message={error} onRetry={() => void refresh()} />;
@@ -279,14 +289,20 @@ export const IncomePage: React.FC = () => {
               <input
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
                 placeholder="ค้นหารายรับ..."
                 className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
             <select
               value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
+              onChange={(e) => {
+                setFilterType(e.target.value);
+                setPage(1);
+              }}
               className="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
             >
               <option value="all">ทุกประเภท</option>
@@ -306,7 +322,7 @@ export const IncomePage: React.FC = () => {
             <>
               {/* Mobile Cards */}
               <div className="md:hidden space-y-3">
-                {filtered.map((item) => (
+                {paginated.map((item) => (
                   <div
                     key={item.id}
                     className="rounded-2xl border border-slate-200 p-4 space-y-2 bg-slate-50/50"
@@ -369,7 +385,7 @@ export const IncomePage: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {filtered.map((item) => (
+                    {paginated.map((item) => (
                       <tr key={item.id} className="hover:bg-slate-50">
                         <td className="py-3 pr-3 whitespace-nowrap text-slate-600">
                           {formatDateThai(item.transaction_date)}
@@ -417,6 +433,14 @@ export const IncomePage: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+
+              <Pagination
+                totalItems={filtered.length}
+                pageSize={pageSize}
+                currentPage={safePage}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+              />
             </>
           )}
         </div>

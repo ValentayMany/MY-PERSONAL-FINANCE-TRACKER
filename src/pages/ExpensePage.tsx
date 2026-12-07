@@ -9,6 +9,7 @@ import { calculateCategoryBudgets, getMonthKeyFromDate } from '../utils/calculat
 import { formatDateThai, formatLAK, getTodayISO, parsePositiveInt } from '../utils/format';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { PageError } from '../components/PageState';
+import { Pagination } from '../components/Pagination';
 
 export const ExpensePage: React.FC = () => {
   const { user } = useAuth();
@@ -46,6 +47,8 @@ export const ExpensePage: React.FC = () => {
   const [filterMonth, setFilterMonth] = useState(getTodayISO().slice(0, 7));
   const [deleteTarget, setDeleteTarget] = useState<ExpenseTransaction | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
 
   const effectiveParentId = selectedParentId || parentCategories[0]?.id || '';
   const subCategories = useMemo(
@@ -197,6 +200,13 @@ export const ExpensePage: React.FC = () => {
       return true;
     });
   }, [data.expenses, filterMonth, filterCategoryId, search, categoryById]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginated = useMemo(
+    () => filtered.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [filtered, safePage, pageSize]
+  );
 
   if (error) {
     return <PageError message={error} onRetry={() => void refresh()} />;
@@ -419,14 +429,20 @@ export const ExpensePage: React.FC = () => {
               <input
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
                 placeholder="ค้นหารายจ่ายหรือหมวดหมู่..."
                 className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
             <select
               value={filterCategoryId}
-              onChange={(e) => setFilterCategoryId(e.target.value)}
+              onChange={(e) => {
+                setFilterCategoryId(e.target.value);
+                setPage(1);
+              }}
               className="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
             >
               <option value="all">ทุกหมวดหมู่</option>
@@ -448,7 +464,7 @@ export const ExpensePage: React.FC = () => {
             <>
               {/* Mobile Cards */}
               <div className="md:hidden space-y-3">
-                {filtered.map((item) => {
+                {paginated.map((item) => {
                   const cat = categoryById.get(item.category_id);
                   const parent = cat?.parent_id ? categoryById.get(cat.parent_id) : null;
                   return (
@@ -507,7 +523,7 @@ export const ExpensePage: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {filtered.map((item) => {
+                    {paginated.map((item) => {
                       const cat = categoryById.get(item.category_id);
                       const parent = cat?.parent_id ? categoryById.get(cat.parent_id) : null;
                       return (
@@ -551,6 +567,14 @@ export const ExpensePage: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+
+              <Pagination
+                totalItems={filtered.length}
+                pageSize={pageSize}
+                currentPage={safePage}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+              />
             </>
           )}
         </div>

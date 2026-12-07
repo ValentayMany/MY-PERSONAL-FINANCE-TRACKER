@@ -105,70 +105,122 @@ export const PlannerPage: React.FC = () => {
         {loading ? (
           <p className="py-12 text-center text-sm text-slate-500">กำลังโหลดแผนรายเดือน...</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs sm:text-sm text-right">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                <tr>
-                  <th className="py-3 px-3 text-left sticky left-0 bg-slate-50">เดือน</th>
-                  <th className="py-3 px-3">รายได้ (แผน/จริง)</th>
-                  <th className="py-3 px-3">รายจ่าย (แผน/จริง)</th>
-                  <th className="py-3 px-3">จ่ายหนี้ (แผน/จริง)</th>
-                  <th className="py-3 px-3">เงินเก็บ (แผน/จริง)</th>
-                  <th className="py-3 px-3">หนี้คงเหลือ</th>
-                  <th className="py-3 px-3">ออมสะสม (แผน/จริง)</th>
-                  <th className="py-3 px-3">ยังไม่จัดสรร</th>
-                  <th className="py-3 px-3 text-center">แก้ไข</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {comparisons.map((row) => (
-                  <tr key={row.plan.id} className="group hover:bg-slate-50">
-                    <td className="py-3 px-3 text-left font-semibold text-slate-900 whitespace-nowrap sticky left-0 bg-white group-hover:bg-slate-50 border-r border-slate-100">
-                      {row.label}
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      <p className="text-slate-500">{formatNumber(row.plan.planned_income)}</p>
-                      <p className="font-semibold text-blue-700">{formatNumber(row.actualIncome)}</p>
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      <p className="text-slate-500">{formatNumber(row.plan.planned_expense)}</p>
-                      <p className="font-semibold text-rose-700">{formatNumber(row.actualExpense)}</p>
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      <p className="text-slate-500">{formatNumber(row.plan.planned_debt_payment)}</p>
-                      <p className="font-semibold text-rose-600">{formatNumber(row.actualDebtPayment)}</p>
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      <p className="text-slate-500">{formatNumber(row.plan.planned_savings)}</p>
-                      <p className="font-semibold text-emerald-700">{formatNumber(row.actualSavingsNet)}</p>
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap font-semibold text-slate-800">
-                      {formatNumber(row.projectedDebtRemaining)}
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      <p className="text-slate-500">{formatNumber(row.cumulativeSavingsPlanned)}</p>
-                      <p className="font-semibold text-emerald-700">
-                        {formatNumber(row.cumulativeSavingsActual)}
+          <>
+            {/* Mobile Cards */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {comparisons.map((row) => (
+                <div key={row.plan.id} className="p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-base font-bold text-slate-900">{row.label}</span>
+                    <button
+                      type="button"
+                      onClick={() => openEditor(row)}
+                      className="inline-flex items-center gap-1 rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      แก้ไขแผน
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="rounded-xl bg-slate-50 p-2.5">
+                      <p className="text-slate-500">รายรับ (แผน / จริง)</p>
+                      <p className="font-semibold text-blue-700 mt-0.5 tabular-nums">
+                        {formatNumber(row.plan.planned_income)} / {formatNumber(row.actualIncome)}
                       </p>
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap text-amber-700 font-medium">
-                      {formatNumber(row.plan.unallocated_amount)}
-                    </td>
-                    <td className="py-3 px-3 text-center">
-                      <button
-                        type="button"
-                        onClick={() => openEditor(row)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
-                        title="แก้ไขแผนเดือนนี้"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                    </td>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 p-2.5">
+                      <p className="text-slate-500">รายจ่าย (แผน / จริง)</p>
+                      <p className="font-semibold text-rose-700 mt-0.5 tabular-nums">
+                        {formatNumber(row.plan.planned_expense)} / {formatNumber(row.actualExpense)}
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 p-2.5">
+                      <p className="text-slate-500">จ่ายหนี้ (แผน / จริง)</p>
+                      <p className="font-semibold text-rose-600 mt-0.5 tabular-nums">
+                        {formatNumber(row.plan.planned_debt_payment)} / {formatNumber(row.actualDebtPayment)}
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 p-2.5">
+                      <p className="text-slate-500">เงินเก็บ (แผน / จริง)</p>
+                      <p className="font-semibold text-emerald-700 mt-0.5 tabular-nums">
+                        {formatNumber(row.plan.planned_savings)} / {formatNumber(row.actualSavingsNet)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
+                    <span>หนี้คงเหลือ: <strong className="text-slate-900">{formatNumber(row.projectedDebtRemaining)}</strong></span>
+                    <span>ยังไม่จัดสรร: <strong className="text-amber-700">{formatNumber(row.plan.unallocated_amount)}</strong></span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-xs sm:text-sm text-right">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <tr>
+                    <th className="py-3 px-3 text-left sticky left-0 bg-slate-50">เดือน</th>
+                    <th className="py-3 px-3">รายได้ (แผน/จริง)</th>
+                    <th className="py-3 px-3">รายจ่าย (แผน/จริง)</th>
+                    <th className="py-3 px-3">จ่ายหนี้ (แผน/จริง)</th>
+                    <th className="py-3 px-3">เงินเก็บ (แผน/จริง)</th>
+                    <th className="py-3 px-3">หนี้คงเหลือ</th>
+                    <th className="py-3 px-3">ออมสะสม (แผน/จริง)</th>
+                    <th className="py-3 px-3">ยังไม่จัดสรร</th>
+                    <th className="py-3 px-3 text-center">แก้ไข</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {comparisons.map((row) => (
+                    <tr key={row.plan.id} className="group hover:bg-slate-50">
+                      <td className="py-3 px-3 text-left font-semibold text-slate-900 whitespace-nowrap sticky left-0 bg-white group-hover:bg-slate-50 border-r border-slate-100">
+                        {row.label}
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <p className="text-slate-500">{formatNumber(row.plan.planned_income)}</p>
+                        <p className="font-semibold text-blue-700">{formatNumber(row.actualIncome)}</p>
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <p className="text-slate-500">{formatNumber(row.plan.planned_expense)}</p>
+                        <p className="font-semibold text-rose-700">{formatNumber(row.actualExpense)}</p>
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <p className="text-slate-500">{formatNumber(row.plan.planned_debt_payment)}</p>
+                        <p className="font-semibold text-rose-600">{formatNumber(row.actualDebtPayment)}</p>
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <p className="text-slate-500">{formatNumber(row.plan.planned_savings)}</p>
+                        <p className="font-semibold text-emerald-700">{formatNumber(row.actualSavingsNet)}</p>
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap font-semibold text-slate-800">
+                        {formatNumber(row.projectedDebtRemaining)}
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <p className="text-slate-500">{formatNumber(row.cumulativeSavingsPlanned)}</p>
+                        <p className="font-semibold text-emerald-700">
+                          {formatNumber(row.cumulativeSavingsActual)}
+                        </p>
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap text-amber-700 font-medium">
+                        {formatNumber(row.plan.unallocated_amount)}
+                      </td>
+                      <td className="py-3 px-3 text-center">
+                        <button
+                          type="button"
+                          onClick={() => openEditor(row)}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
+                          title="แก้ไขแผนเดือนนี้"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 

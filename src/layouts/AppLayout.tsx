@@ -169,11 +169,53 @@ export const AppLayout: React.FC = () => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+      <main className="flex-1 min-w-0 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8">
         <div className="max-w-7xl mx-auto">
           <Outlet />
         </div>
       </main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav
+        aria-label="เมนูลัดมือถือ"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]"
+      >
+        <div className="grid grid-cols-5 gap-1 max-w-md mx-auto">
+          {[
+            { to: '/', label: 'ภาพรวม', icon: LayoutDashboard },
+            { to: '/income', label: 'รายรับ', icon: TrendingUp },
+            { to: '/expenses', label: 'รายจ่าย', icon: TrendingDown },
+            { to: '/savings', label: 'ออมเงิน', icon: PiggyBank },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) =>
+                  `flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium transition-colors ${
+                    isActive
+                      ? 'text-blue-600 bg-blue-50/80'
+                      : 'text-slate-500 hover:text-slate-900'
+                  }`
+                }
+              >
+                <Icon className="w-5 h-5" />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium text-slate-500 hover:text-slate-900"
+          >
+            <Menu className="w-5 h-5" />
+            <span>ทั้งหมด</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   TrendingUp,
   TrendingDown,
@@ -8,6 +9,7 @@ import {
   ShieldAlert,
   Coins,
   Scale,
+  Plus,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -117,6 +119,7 @@ export const DashboardPage: React.FC = () => {
 
   const totalBudget = currentComp ? Number(currentComp.plan.planned_expense) : DEFAULT_MONTHLY_EXPENSE;
   const remainingBudget = totalBudget - monthExpense;
+  const budgetPct = totalBudget > 0 ? Math.min(100, Math.round((monthExpense / totalBudget) * 100)) : 0;
   const unallocated = currentComp ? Number(currentComp.plan.unallocated_amount) : CANCELLED_MOM_ALLOCATION;
   const actualNetCashflow = monthIncome - monthExpense - monthDebtPaid;
 
@@ -187,8 +190,79 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Hero Summary Banner + Quick Actions */}
+      <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white p-5 sm:p-6 shadow-md">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="space-y-2">
+            <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-blue-100">
+              สรุปกระแสเงินสด • {currentComp?.label ?? selectedYm}
+            </span>
+            <p className="text-3xl sm:text-4xl font-bold tracking-tight tabular-nums">
+              {formatLAK(actualNetCashflow)}
+            </p>
+            <p className="text-xs sm:text-sm text-slate-300">
+              เงินคงเหลือจริง = รายรับ ({formatLAK(monthIncome)}) − รายจ่าย ({formatLAK(monthExpense)}) − จ่ายหนี้ ({formatLAK(monthDebtPaid)})
+            </p>
+          </div>
+
+          <div className="w-full lg:w-80 rounded-2xl bg-white/10 backdrop-blur-xs p-4 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-200">ใช้งบรายจ่ายเดือนนี้</span>
+              <span className="font-semibold">{budgetPct}%</span>
+            </div>
+            <div className="h-2.5 w-full rounded-full bg-white/20 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all ${
+                  monthExpense > totalBudget
+                    ? 'bg-rose-400'
+                    : budgetPct >= 80
+                    ? 'bg-amber-400'
+                    : 'bg-emerald-400'
+                }`}
+                style={{ width: `${budgetPct}%` }}
+              />
+            </div>
+            <p className="text-[11px] text-slate-300">
+              ใช้ไป {formatLAK(monthExpense)} / งบ {formatLAK(totalBudget)}
+            </p>
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="mt-5 pt-4 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <Link
+            to="/income"
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/30 px-3 py-2.5 text-xs sm:text-sm font-medium text-blue-100 transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            บันทึกรายรับ
+          </Link>
+          <Link
+            to="/expenses"
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 px-3 py-2.5 text-xs sm:text-sm font-medium text-rose-100 transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            บันทึกรายจ่าย
+          </Link>
+          <Link
+            to="/debt"
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 px-3 py-2.5 text-xs sm:text-sm font-medium text-amber-100 transition-colors"
+          >
+            <CreditCard className="w-4 h-4" />
+            จ่ายหนี้สิน
+          </Link>
+          <Link
+            to="/savings"
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 px-3 py-2.5 text-xs sm:text-sm font-medium text-emerald-100 transition-colors"
+          >
+            <PiggyBank className="w-4 h-4" />
+            ฝากเงินออม
+          </Link>
+        </div>
+      </div>
+
       {/* 8 Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           title="รายได้เดือนปัจจุบัน"
           value={formatLAK(monthIncome)}

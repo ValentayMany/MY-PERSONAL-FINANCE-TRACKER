@@ -173,7 +173,14 @@ export const IncomePage: React.FC = () => {
           </h2>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">จำนวนเงิน (กีบ)</label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-xs font-medium text-slate-600">จำนวนเงิน (กีบ)</label>
+              {parsePositiveInt(amount) > 0 && (
+                <span className="text-xs font-semibold text-blue-700 tabular-nums">
+                  {formatLAK(parsePositiveInt(amount))}
+                </span>
+              )}
+            </div>
             <input
               type="number"
               required
@@ -181,8 +188,20 @@ export const IncomePage: React.FC = () => {
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="เช่น 7500000"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
             />
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[500_000, 1_000_000, 3_650_000, 7_500_000].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setAmount(String(preset))}
+                  className="rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors"
+                >
+                  {(preset / 1_000_000).toFixed(preset % 1_000_000 === 0 ? 0 : 2)}M
+                </button>
+              ))}
+            </div>
           </div>
 
           <div>
@@ -284,66 +303,121 @@ export const IncomePage: React.FC = () => {
               ยังไม่มีรายการรายรับที่ตรงกับเงื่อนไข
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="border-b border-slate-200 text-xs text-slate-500 uppercase">
-                  <tr>
-                    <th className="py-3 pr-3">วันที่</th>
-                    <th className="py-3 px-3">รายละเอียด</th>
-                    <th className="py-3 px-3">ประเภท</th>
-                    <th className="py-3 px-3 text-right">จำนวนเงิน</th>
-                    <th className="py-3 pl-3 text-right">จัดการ</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filtered.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50">
-                      <td className="py-3 pr-3 whitespace-nowrap text-slate-600">
-                        {formatDateThai(item.transaction_date)}
-                      </td>
-                      <td className="py-3 px-3">
-                        <p className="font-medium text-slate-900">{item.description}</p>
-                        {item.note && <p className="text-xs text-slate-500">{item.note}</p>}
-                      </td>
-                      <td className="py-3 px-3 whitespace-nowrap">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                            item.income_type === 'salary'
-                              ? 'bg-blue-50 text-blue-700'
-                              : item.income_type === 'extra'
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-slate-100 text-slate-700'
-                          }`}
-                        >
-                          {INCOME_TYPE_LABEL[item.income_type]}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-right font-semibold text-blue-700 whitespace-nowrap">
+            <>
+              {/* Mobile Cards */}
+              <div className="md:hidden space-y-3">
+                {filtered.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-2xl border border-slate-200 p-4 space-y-2 bg-slate-50/50"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-900 truncate">{item.description}</p>
+                        <p className="text-xs text-slate-500">{formatDateThai(item.transaction_date)}</p>
+                      </div>
+                      <p className="font-bold text-blue-700 tabular-nums shrink-0">
                         +{formatLAK(item.amount)}
-                      </td>
-                      <td className="py-3 pl-3 text-right whitespace-nowrap">
+                      </p>
+                    </div>
+                    {item.note && <p className="text-xs text-slate-600">{item.note}</p>}
+                    <div className="flex items-center justify-between pt-1">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          item.income_type === 'salary'
+                            ? 'bg-blue-50 text-blue-700'
+                            : item.income_type === 'extra'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-slate-100 text-slate-700'
+                        }`}
+                      >
+                        {INCOME_TYPE_LABEL[item.income_type]}
+                      </span>
+                      <div className="flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => handleEdit(item)}
-                          className="p-1.5 text-slate-400 hover:text-blue-600"
-                          title="แก้ไข"
+                          className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-600"
+                          aria-label="แก้ไข"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(item)}
-                          className="p-1.5 text-slate-400 hover:text-rose-600"
-                          title="ลบ"
+                          className="rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                          aria-label="ลบ"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
-                      </td>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="border-b border-slate-200 text-xs text-slate-500 uppercase">
+                    <tr>
+                      <th className="py-3 pr-3">วันที่</th>
+                      <th className="py-3 px-3">รายละเอียด</th>
+                      <th className="py-3 px-3">ประเภท</th>
+                      <th className="py-3 px-3 text-right">จำนวนเงิน</th>
+                      <th className="py-3 pl-3 text-right">จัดการ</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filtered.map((item) => (
+                      <tr key={item.id} className="hover:bg-slate-50">
+                        <td className="py-3 pr-3 whitespace-nowrap text-slate-600">
+                          {formatDateThai(item.transaction_date)}
+                        </td>
+                        <td className="py-3 px-3">
+                          <p className="font-medium text-slate-900">{item.description}</p>
+                          {item.note && <p className="text-xs text-slate-500">{item.note}</p>}
+                        </td>
+                        <td className="py-3 px-3 whitespace-nowrap">
+                          <span
+                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                              item.income_type === 'salary'
+                                ? 'bg-blue-50 text-blue-700'
+                                : item.income_type === 'extra'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-slate-100 text-slate-700'
+                            }`}
+                          >
+                            {INCOME_TYPE_LABEL[item.income_type]}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-right font-semibold text-blue-700 whitespace-nowrap tabular-nums">
+                          +{formatLAK(item.amount)}
+                        </td>
+                        <td className="py-3 pl-3 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => handleEdit(item)}
+                            className="p-1.5 text-slate-400 hover:text-blue-600"
+                            title="แก้ไข"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(item)}
+                            className="p-1.5 text-slate-400 hover:text-rose-600"
+                            title="ลบ"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       </div>

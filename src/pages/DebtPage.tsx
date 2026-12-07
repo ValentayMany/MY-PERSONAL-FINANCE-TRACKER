@@ -312,41 +312,70 @@ export const DebtPage: React.FC = () => {
               ยังไม่มีประวัติการชำระหนี้
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="border-b border-slate-200 text-xs text-slate-500 uppercase">
-                  <tr>
-                    <th className="py-3 pr-3">วันที่ชำระ</th>
-                    <th className="py-3 px-3">หมายเหตุ</th>
-                    <th className="py-3 px-3 text-right">จำนวนที่ชำระ</th>
-                    <th className="py-3 pl-3 text-right">จัดการ</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {data.debtPayments.map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-50">
-                      <td className="py-3 pr-3 whitespace-nowrap text-slate-700">
-                        {formatDateThai(p.payment_date)}
-                      </td>
-                      <td className="py-3 px-3 text-slate-600">{p.note || '-'}</td>
-                      <td className="py-3 px-3 text-right font-semibold text-emerald-700 whitespace-nowrap">
+            <>
+              {/* Mobile Cards */}
+              <div className="md:hidden space-y-3">
+                {data.debtPayments.map((p) => (
+                  <div
+                    key={p.id}
+                    className="rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-3 bg-slate-50/50"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-emerald-700 tabular-nums">
                         {formatLAK(p.amount)}
-                      </td>
-                      <td className="py-3 pl-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(p)}
-                          className="p-1.5 text-slate-400 hover:text-rose-600"
-                          title="ลบ"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </td>
+                      </p>
+                      <p className="text-xs text-slate-500">{formatDateThai(p.payment_date)}</p>
+                      {p.note && <p className="text-xs text-slate-600 mt-0.5 truncate">{p.note}</p>}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(p)}
+                      className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 shrink-0"
+                      aria-label="ลบ"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="border-b border-slate-200 text-xs text-slate-500 uppercase">
+                    <tr>
+                      <th className="py-3 pr-3">วันที่ชำระ</th>
+                      <th className="py-3 px-3">หมายเหตุ</th>
+                      <th className="py-3 px-3 text-right">จำนวนที่ชำระ</th>
+                      <th className="py-3 pl-3 text-right">จัดการ</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {data.debtPayments.map((p) => (
+                      <tr key={p.id} className="hover:bg-slate-50">
+                        <td className="py-3 pr-3 whitespace-nowrap text-slate-700">
+                          {formatDateThai(p.payment_date)}
+                        </td>
+                        <td className="py-3 px-3 text-slate-600">{p.note || '-'}</td>
+                        <td className="py-3 px-3 text-right font-semibold text-emerald-700 whitespace-nowrap tabular-nums">
+                          {formatLAK(p.amount)}
+                        </td>
+                        <td className="py-3 pl-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(p)}
+                            className="p-1.5 text-slate-400 hover:text-rose-600"
+                            title="ลบ"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       </div>

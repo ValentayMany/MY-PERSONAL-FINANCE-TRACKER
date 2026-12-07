@@ -53,12 +53,14 @@ export const StatCard: React.FC<StatCardProps> = ({
 }) => {
   const styles = TONE_MAP[tone];
   return (
-    <div className={`rounded-2xl border p-5 shadow-xs transition-shadow hover:shadow-md ${styles.bg}`}>
+    <div className={`rounded-2xl border p-4 sm:p-5 shadow-xs transition-all hover:shadow-md ${styles.bg}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{title}</p>
-          <p className={`mt-2 text-xl sm:text-2xl font-bold truncate ${styles.valueText}`}>{value}</p>
-          {subtitle && <p className="mt-1 text-xs text-slate-500">{subtitle}</p>}
+          <p className="text-xs font-medium text-slate-500">{title}</p>
+          <p className={`mt-1.5 text-lg sm:text-2xl font-bold tracking-tight tabular-nums truncate ${styles.valueText}`}>
+            {value}
+          </p>
+          {subtitle && <p className="mt-1 text-[11px] sm:text-xs text-slate-500 line-clamp-2">{subtitle}</p>}
         </div>
         <div className={`rounded-xl p-2.5 shrink-0 ${styles.iconBg} ${styles.iconText}`}>
           <Icon className="w-5 h-5" />

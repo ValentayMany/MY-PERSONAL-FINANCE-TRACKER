@@ -192,7 +192,7 @@ describe('IncomePage', () => {
     );
 
     expect(screen.getAllByText('7,500,000 กีบ').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('เงินเดือน ต.ค.')).toBeInTheDocument();
+    expect(screen.getAllByText('เงินเดือน ต.ค.').length).toBeGreaterThanOrEqual(1);
 
     fireEvent.change(screen.getByPlaceholderText('เช่น 7500000'), {
       target: { value: '500000' },

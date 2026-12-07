@@ -412,76 +412,142 @@ export const SavingsPage: React.FC = () => {
               ยังไม่มีรายการเงินออม
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="border-b border-slate-200 text-xs text-slate-500 uppercase">
-                  <tr>
-                    <th className="py-3 pr-3">วันที่</th>
-                    <th className="py-3 px-3">บัญชี</th>
-                    <th className="py-3 px-3">ประเภท</th>
-                    <th className="py-3 px-3">หมายเหตุ</th>
-                    <th className="py-3 px-3 text-right">จำนวนเงิน</th>
-                    <th className="py-3 pl-3 text-right">จัดการ</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {data.savingsTransactions.map((tx) => {
-                    const isPositive =
-                      tx.transaction_type === 'deposit' || tx.transaction_type === 'transfer_in';
-                    return (
-                      <tr key={tx.id} className="hover:bg-slate-50">
-                        <td className="py-3 pr-3 whitespace-nowrap text-slate-600">
-                          {formatDateThai(tx.transaction_date)}
-                        </td>
-                        <td className="py-3 px-3 font-medium text-slate-900">
-                          {accountById.get(tx.savings_account_id) ?? '-'}
-                        </td>
-                        <td className="py-3 px-3">
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                              tx.transaction_type === 'deposit'
-                                ? 'bg-emerald-50 text-emerald-700'
-                                : tx.transaction_type === 'withdraw'
-                                ? 'bg-rose-50 text-rose-700'
-                                : 'bg-blue-50 text-blue-700'
-                            }`}
-                          >
-                            {TX_TYPE_LABEL[tx.transaction_type]}
-                          </span>
-                        </td>
-                        <td className="py-3 px-3 text-slate-600">{tx.note || '-'}</td>
-                        <td
-                          className={`py-3 px-3 text-right font-semibold whitespace-nowrap ${
+            <>
+              {/* Mobile Cards */}
+              <div className="md:hidden space-y-3">
+                {data.savingsTransactions.map((tx) => {
+                  const isPositive =
+                    tx.transaction_type === 'deposit' || tx.transaction_type === 'transfer_in';
+                  return (
+                    <div
+                      key={tx.id}
+                      className="rounded-2xl border border-slate-200 p-4 space-y-2 bg-slate-50/50"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-slate-900 truncate">
+                            {accountById.get(tx.savings_account_id) ?? '-'}
+                          </p>
+                          <p className="text-xs text-slate-500">{formatDateThai(tx.transaction_date)}</p>
+                        </div>
+                        <p
+                          className={`font-bold tabular-nums shrink-0 ${
                             isPositive ? 'text-emerald-700' : 'text-rose-700'
                           }`}
                         >
                           {isPositive ? '+' : '-'}
                           {formatLAK(tx.amount)}
-                        </td>
-                        <td className="py-3 pl-3 text-right whitespace-nowrap">
+                        </p>
+                      </div>
+                      {tx.note && <p className="text-xs text-slate-600">{tx.note}</p>}
+                      <div className="flex items-center justify-between pt-1">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            tx.transaction_type === 'deposit'
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : tx.transaction_type === 'withdraw'
+                              ? 'bg-rose-50 text-rose-700'
+                              : 'bg-blue-50 text-blue-700'
+                          }`}
+                        >
+                          {TX_TYPE_LABEL[tx.transaction_type]}
+                        </span>
+                        <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => handleEdit(tx)}
-                            className="p-1.5 text-slate-400 hover:text-blue-600"
-                            title="แก้ไข"
+                            className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-600"
+                            aria-label="แก้ไข"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(tx)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600"
-                            title="ลบ"
+                            className="rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                            aria-label="ลบ"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="border-b border-slate-200 text-xs text-slate-500 uppercase">
+                    <tr>
+                      <th className="py-3 pr-3">วันที่</th>
+                      <th className="py-3 px-3">บัญชี</th>
+                      <th className="py-3 px-3">ประเภท</th>
+                      <th className="py-3 px-3">หมายเหตุ</th>
+                      <th className="py-3 px-3 text-right">จำนวนเงิน</th>
+                      <th className="py-3 pl-3 text-right">จัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {data.savingsTransactions.map((tx) => {
+                      const isPositive =
+                        tx.transaction_type === 'deposit' || tx.transaction_type === 'transfer_in';
+                      return (
+                        <tr key={tx.id} className="hover:bg-slate-50">
+                          <td className="py-3 pr-3 whitespace-nowrap text-slate-600">
+                            {formatDateThai(tx.transaction_date)}
+                          </td>
+                          <td className="py-3 px-3 font-medium text-slate-900">
+                            {accountById.get(tx.savings_account_id) ?? '-'}
+                          </td>
+                          <td className="py-3 px-3">
+                            <span
+                              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                tx.transaction_type === 'deposit'
+                                  ? 'bg-emerald-50 text-emerald-700'
+                                  : tx.transaction_type === 'withdraw'
+                                  ? 'bg-rose-50 text-rose-700'
+                                  : 'bg-blue-50 text-blue-700'
+                              }`}
+                            >
+                              {TX_TYPE_LABEL[tx.transaction_type]}
+                            </span>
+                          </td>
+                          <td className="py-3 px-3 text-slate-600">{tx.note || '-'}</td>
+                          <td
+                            className={`py-3 px-3 text-right font-semibold whitespace-nowrap tabular-nums ${
+                              isPositive ? 'text-emerald-700' : 'text-rose-700'
+                            }`}
+                          >
+                            {isPositive ? '+' : '-'}
+                            {formatLAK(tx.amount)}
+                          </td>
+                          <td className="py-3 pl-3 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => handleEdit(tx)}
+                              className="p-1.5 text-slate-400 hover:text-blue-600"
+                              title="แก้ไข"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(tx)}
+                              className="p-1.5 text-slate-400 hover:text-rose-600"
+                              title="ลบ"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       </div>

@@ -15,10 +15,16 @@ export const ExpensePage: React.FC = () => {
   const { showToast } = useToast();
   const { data, loading, error, refresh } = useFinanceData();
 
-  const parentCategories = useMemo(
-    () => data.categories.filter((c) => !c.parent_id && c.is_active),
-    [data.categories]
-  );
+  const parentCategories = useMemo(() => {
+    const seen = new Set<string>();
+    return data.categories.filter((c) => {
+      if (c.parent_id || !c.is_active) return false;
+      const key = c.name.trim();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [data.categories]);
 
   const categoryById = useMemo(() => {
     const map = new Map<string, ExpenseCategory>();
@@ -165,9 +171,17 @@ export const ExpensePage: React.FC = () => {
     return data.expenses.filter((item) => {
       if (filterMonth && getMonthKeyFromDate(item.transaction_date) !== filterMonth) return false;
       if (filterCategoryId !== 'all') {
+        const selectedParentName = categoryById.get(filterCategoryId)?.name.trim();
         const cat = categoryById.get(item.category_id);
         const parentId = cat?.parent_id ?? cat?.id;
-        if (parentId !== filterCategoryId && item.category_id !== filterCategoryId) return false;
+        const itemParentName = parentId ? categoryById.get(parentId)?.name.trim() : undefined;
+        if (
+          parentId !== filterCategoryId &&
+          item.category_id !== filterCategoryId &&
+          (!selectedParentName || itemParentName !== selectedParentName)
+        ) {
+          return false;
+        }
       }
       if (search.trim()) {
         const q = search.toLowerCase();

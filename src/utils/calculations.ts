@@ -24,27 +24,41 @@ export function calculateCategoryBudgets(
 ): BudgetStatus[] {
   const parentCategories = categories.filter((c) => !c.parent_id && c.is_active);
   const childToParent = new Map<string, string>();
+  const parentNameById = new Map<string, string>();
 
   categories.forEach((c) => {
     if (c.parent_id) {
       childToParent.set(c.id, c.parent_id);
     } else {
       childToParent.set(c.id, c.id);
+      parentNameById.set(c.id, c.name.trim());
     }
   });
+
+  // Deduplicate parent categories with identical names (e.g. from concurrent initial seeding)
+  const canonicalParents: ExpenseCategory[] = [];
+  const seenNames = new Map<string, ExpenseCategory>();
+  for (const cat of parentCategories) {
+    const key = cat.name.trim();
+    if (!seenNames.has(key)) {
+      seenNames.set(key, cat);
+      canonicalParents.push(cat);
+    }
+  }
 
   const filteredExpenses = ymKey
     ? expenses.filter((e) => getMonthKeyFromDate(e.transaction_date) === ymKey)
     : expenses;
 
-  const spentByParent = new Map<string, number>();
+  const spentByParentName = new Map<string, number>();
   for (const exp of filteredExpenses) {
     const parentId = childToParent.get(exp.category_id) ?? exp.category_id;
-    spentByParent.set(parentId, (spentByParent.get(parentId) ?? 0) + Number(exp.amount));
+    const nameKey = parentNameById.get(parentId) ?? parentId;
+    spentByParentName.set(nameKey, (spentByParentName.get(nameKey) ?? 0) + Number(exp.amount));
   }
 
-  return parentCategories.map((cat) => {
-    const spent = spentByParent.get(cat.id) ?? 0;
+  return canonicalParents.map((cat) => {
+    const spent = spentByParentName.get(cat.name.trim()) ?? 0;
     const budget = Number(cat.budget_amount);
     const remaining = budget - spent;
     const percentage = budget > 0 ? Math.round((spent / budget) * 100) : spent > 0 ? 100 : 0;

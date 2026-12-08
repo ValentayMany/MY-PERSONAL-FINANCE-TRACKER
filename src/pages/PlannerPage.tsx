@@ -9,6 +9,7 @@ import { buildMonthlyComparisons, calculateDebtSummary } from '../utils/calculat
 import { formatFullMonthYear, formatNumber, parsePositiveInt } from '../utils/format';
 import { PageError } from '../components/PageState';
 import { Pagination } from '../components/Pagination';
+import { AmountInput } from '../components/AmountInput';
 
 export const PlannerPage: React.FC = () => {
   const { user } = useAuth();
@@ -276,60 +277,25 @@ export const PlannerPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">รายได้ตามแผน (กีบ)</label>
-                <input
-                  type="number"
-                  min={0}
-                  required
-                  value={plannedIncome}
-                  onChange={(e) => setPlannedIncome(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                />
+                <AmountInput required value={plannedIncome} onChange={setPlannedIncome} />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">ค่าใช้จ่ายตามแผน (กีบ)</label>
-                <input
-                  type="number"
-                  min={0}
-                  required
-                  value={plannedExpense}
-                  onChange={(e) => setPlannedExpense(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                />
+                <AmountInput required value={plannedExpense} onChange={setPlannedExpense} />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">จ่ายหนี้ตามแผน (กีบ)</label>
-                <input
-                  type="number"
-                  min={0}
-                  required
-                  value={plannedDebt}
-                  onChange={(e) => setPlannedDebt(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                />
+                <AmountInput required value={plannedDebt} onChange={setPlannedDebt} />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">เงินเก็บตามแผน (กีบ)</label>
-                <input
-                  type="number"
-                  min={0}
-                  required
-                  value={plannedSavings}
-                  onChange={(e) => setPlannedSavings(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                />
+                <AmountInput required value={plannedSavings} onChange={setPlannedSavings} />
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-slate-600 mb-1">
                   เงินที่ยังไม่ได้จัดสรร (กีบ)
                 </label>
-                <input
-                  type="number"
-                  min={0}
-                  required
-                  value={unallocated}
-                  onChange={(e) => setUnallocated(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                />
+                <AmountInput required value={unallocated} onChange={setUnallocated} />
               </div>
             </div>
 

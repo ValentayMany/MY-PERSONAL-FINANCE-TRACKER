@@ -19,6 +19,7 @@ const SavingsPage = lazy(() => import('./pages/SavingsPage').then((m) => ({ defa
 const PlannerPage = lazy(() => import('./pages/PlannerPage').then((m) => ({ default: m.PlannerPage })));
 const ReportsPage = lazy(() => import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const GuidePage = lazy(() => import('./pages/GuidePage').then((m) => ({ default: m.GuidePage })));
 
 const AppContent: React.FC = () => {
   const { user, loading, setupError, retryBootstrap } = useAuth();
@@ -82,6 +83,7 @@ const AppContent: React.FC = () => {
               <Route path="/planner" element={<PlannerPage />} />
               <Route path="/reports" element={<ReportsPage />} />
               <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/guide" element={<GuidePage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

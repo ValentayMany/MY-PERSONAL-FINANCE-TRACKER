@@ -12,6 +12,7 @@ import { StatCard } from '../components/StatCard';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { PageError } from '../components/PageState';
 import { Pagination } from '../components/Pagination';
+import { AmountInput } from '../components/AmountInput';
 
 const DEBT_SCHEDULE = [
   { label: 'ต.ค. 2026', planned: 1_250_000 },
@@ -249,13 +250,11 @@ export const DebtPage: React.FC = () => {
             <h2 className="text-base font-semibold text-slate-900">บันทึกการชำระหนี้เพิ่มเติม</h2>
             <div>
               <label className="block text-xs font-medium text-slate-600 mb-1">จำนวนเงิน (กีบ)</label>
-              <input
-                type="number"
+              <AmountInput
                 required
-                min={1}
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                onChange={setAmount}
+                placeholder="เช่น 1,250,000"
               />
             </div>
             <div>

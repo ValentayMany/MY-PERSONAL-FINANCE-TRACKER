@@ -10,6 +10,7 @@ import { formatDateThai, formatLAK, getTodayISO, parsePositiveInt } from '../uti
 import { ConfirmModal } from '../components/ConfirmModal';
 import { PageError } from '../components/PageState';
 import { Pagination } from '../components/Pagination';
+import { AmountInput } from '../components/AmountInput';
 
 export const ExpensePage: React.FC = () => {
   const { user } = useAuth();
@@ -337,14 +338,11 @@ export const ExpensePage: React.FC = () => {
                 </span>
               )}
             </div>
-            <input
-              type="number"
+            <AmountInput
               required
-              min={1}
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={setAmount}
               placeholder="เช่น 150000"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
             />
             <div className="mt-2 flex flex-wrap gap-1.5">
               {[20_000, 50_000, 100_000, 200_000, 500_000].map((preset) => (

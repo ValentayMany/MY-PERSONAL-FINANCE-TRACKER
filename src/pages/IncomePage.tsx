@@ -10,6 +10,7 @@ import { ConfirmModal } from '../components/ConfirmModal';
 import { StatCard } from '../components/StatCard';
 import { PageError } from '../components/PageState';
 import { Pagination } from '../components/Pagination';
+import { AmountInput } from '../components/AmountInput';
 
 const INCOME_TYPE_LABEL: Record<IncomeType, string> = {
   salary: 'เงินเดือน (รายได้ประจำ)',
@@ -191,14 +192,11 @@ export const IncomePage: React.FC = () => {
                 </span>
               )}
             </div>
-            <input
-              type="number"
+            <AmountInput
               required
-              min={1}
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={setAmount}
               placeholder="เช่น 7500000"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
             />
             <div className="mt-2 flex flex-wrap gap-1.5">
               {[500_000, 1_000_000, 3_650_000, 7_500_000].map((preset) => (

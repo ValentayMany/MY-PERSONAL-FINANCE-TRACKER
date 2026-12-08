@@ -17,6 +17,7 @@ import { StatCard } from '../components/StatCard';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { PageError } from '../components/PageState';
 import { Pagination } from '../components/Pagination';
+import { AmountInput } from '../components/AmountInput';
 
 const TX_TYPE_LABEL: Record<SavingsTransactionType, string> = {
   deposit: 'ฝากเงิน',
@@ -362,14 +363,11 @@ export const SavingsPage: React.FC = () => {
 
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">จำนวนเงิน (กีบ)</label>
-            <input
-              type="number"
+            <AmountInput
               required
-              min={1}
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="เช่น 1400000"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              onChange={setAmount}
+              placeholder="เช่น 1,400,000"
             />
           </div>
 

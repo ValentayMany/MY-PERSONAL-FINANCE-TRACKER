@@ -9,6 +9,7 @@ import {
   CalendarRange,
   FileBarChart2,
   Settings,
+  BookOpen,
   LogOut,
   Menu,
   X,
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { to: '/planner', label: 'แผนรายเดือน', icon: CalendarRange },
   { to: '/reports', label: 'รายงาน', icon: FileBarChart2 },
   { to: '/settings', label: 'ตั้งค่า', icon: Settings },
+  { to: '/guide', label: 'คู่มือใช้งาน', icon: BookOpen },
 ];
 
 export const AppLayout: React.FC = () => {
@@ -72,16 +74,30 @@ export const AppLayout: React.FC = () => {
             <p className="text-[11px] text-slate-500">2026–2027</p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-xl p-2 text-slate-600 hover:bg-slate-100"
-          aria-label={mobileOpen ? 'ปิดเมนู' : 'เปิดเมนู'}
-          aria-expanded={mobileOpen}
-          aria-controls="app-sidebar"
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        <div className="flex items-center gap-1">
+          <NavLink
+            to="/guide"
+            className={({ isActive }) =>
+              `rounded-xl p-2 transition-colors ${
+                isActive ? 'bg-blue-50 text-blue-600' : 'text-slate-600 hover:bg-slate-100'
+              }`
+            }
+            aria-label="คู่มือใช้งาน"
+            title="คู่มือใช้งาน"
+          >
+            <BookOpen className="w-5 h-5" />
+          </NavLink>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="rounded-xl p-2 text-slate-600 hover:bg-slate-100"
+            aria-label={mobileOpen ? 'ปิดเมนู' : 'เปิดเมนู'}
+            aria-expanded={mobileOpen}
+            aria-controls="app-sidebar"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </header>
 
       {/* Mobile Drawer Backdrop */}

@@ -13,11 +13,11 @@ import {
   LogOut,
   Menu,
   X,
-  Wallet,
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { BrandLogo } from '../components/BrandLogo';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -66,9 +66,7 @@ export const AppLayout: React.FC = () => {
       {/* Mobile Header */}
       <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-white border-b border-slate-200 px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <div className="rounded-xl bg-blue-600 p-2 text-white">
-            <Wallet className="w-5 h-5" />
-          </div>
+          <BrandLogo size="sm" />
           <div>
             <p className="text-sm font-bold text-slate-900">Finance Tracker</p>
             <p className="text-[11px] text-slate-500">2026–2027</p>
@@ -119,9 +117,7 @@ export const AppLayout: React.FC = () => {
       >
         <div className="flex items-center justify-between px-4 py-4 border-b border-slate-100">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="rounded-xl bg-blue-600 p-2 text-white shrink-0">
-              <Wallet className="w-5 h-5" />
-            </div>
+            <BrandLogo size="sm" />
             {!collapsed && (
               <div className="truncate">
                 <p className="text-sm font-bold text-slate-900 truncate">Finance Tracker</p>

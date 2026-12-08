@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Wallet, Mail, Lock, User, ArrowRight } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { BrandLogo } from '../components/BrandLogo';
 
 export const AuthPage: React.FC = () => {
   const { signIn, signUp } = useAuth();
@@ -40,9 +41,7 @@ export const AuthPage: React.FC = () => {
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-3xl bg-white border border-slate-200 shadow-sm p-6 sm:p-8">
         <div className="flex items-center gap-3 mb-6">
-          <div className="rounded-2xl bg-blue-600 p-3 text-white shadow-sm">
-            <Wallet className="w-6 h-6" />
-          </div>
+          <BrandLogo size="lg" />
           <div>
             <h1 className="text-xl font-bold text-slate-900">Personal Finance 2026–2027</h1>
             <p className="text-xs text-slate-500">ระบบบันทึกรายรับ–รายจ่ายและวางแผนการเงินส่วนบุคคล</p>
